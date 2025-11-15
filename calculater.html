@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator</title>
+  <style>
+    :root {
+      --bg-light: #f7f7f7;
+      --text-light: #222;
+      --bg-dark: #121212;
+      --text-dark: #eee;
+      --accent: #4caf50;
+      --btn-bg: #fff;
+      --btn-bg-dark: #333;
+      --btn-hover: #4caf50;
+      --btn-text: #222;
+      --btn-text-dark: #eee;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+      transition: background-color 0.4s, color 0.4s;
+    }
+
+    body.dark {
+      background-color: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    h1 {
+      margin-bottom: 1em;
+      font-weight: 700;
+      font-size: 2.5rem;
+    }
+
+    .mode-toggle {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: 2px solid var(--accent);
+      border-radius: 50px;
+      padding: 0.3em 1em;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+      transition: background-color 0.3s, color 0.3s;
+      user-select: none;
+      z-index: 10;
+    }
+
+    .mode-toggle:hover {
+      background-color: var(--accent);
+      color: white;
+    }
+
+    .calculator {
+      background: white;
+      max-width: 350px;
+      width: 100%;
+      border-radius: 12px;
+      padding: 1.5rem 1.8rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      transition: background-color 0.4s, color 0.4s;
+    }
+
+    body.dark .calculator {
+      background: #1e1e1e;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.9);
+    }
+
+    .display {
+      width: 100%;
+      background: var(--bg-light);
+      color: var(--text-light);
+      font-size: 2.5rem;
+      font-weight: 700;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      box-sizing: border-box;
+      text-align: right;
+      margin-bottom: 1.5rem;
+      border: none;
+      outline: none;
+      user-select: text;
+      transition: background-color 0.4s, color 0.4s;
+    }
+
+    body.dark .display {
+      background: #333;
+      color: var(--text-dark);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      font-size: 1.5rem;
+      padding: 1rem 0;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      box-shadow: 0 4px 8px rgba(76,175,80,0.3);
+      transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+      user-select: none;
+    }
+
+    body.dark button {
+      background: var(--btn-bg-dark);
+      color: var(--btn-text-dark);
+      box-shadow: 0 4px 8px rgba(76,175,80,0.6);
+    }
+
+    button:hover {
+      background-color: var(--btn-hover);
+      color: white;
+      box-shadow: 0 6px 15px rgba(76,175,80,0.9);
+    }
+
+    button.operator {
+      background-color: #388e3c;
+      color: white;
+    }
+
+    body.dark button.operator {
+      background-color: #66bb6a;
+      color: #121212;
+    }
+
+    button.operator:hover {
+      background-color: #2e7d32;
+    }
+
+    button.equal {
+      grid-column: span 2;
+      background-color: var(--accent);
+      color: white;
+      font-weight: 700;
+    }
+
+    button.equal:hover {
+      background-color: #388e3c;
+    }
+
+    button.clear {
+      background-color: #e53935;
+      color: white;
+      font-weight: 700;
+    }
+
+    button.clear:hover {
+      background-color: #b71c1c;
+    }
+
+  </style>
+</head>
+<body>
+
+<button class="mode-toggle" aria-label="Toggle dark/light mode">Dark Mode</button>
+
+<h1>Calculator</h1>
+
+<div class="calculator" role="application" aria-label="Calculator">
+  <input type="text" class="display" id="display" aria-live="polite" aria-atomic="true" readonly />
+  <div class="buttons">
+    <button class="clear" id="clear">C</button>
+    <button class="operator" data-value="/">÷</button>
+    <button class="operator" data-value="*">×</button>
+    <button class="operator" data-value="-">−</button>
+
+    <button data-value="7">7</button>
+    <button data-value="8">8</button>
+    <button data-value="9">9</button>
+    <button class="operator" data-value="+">+</button>
+
+    <button data-value="4">4</button>
+    <button data-value="5">5</button>
+    <button data-value="6">6</button>
+    <button equal></button>
+
+    <button data-value="1">1</button>
+    <button data-value="2">2</button>
+    <button data-value="3">3</button>
+    <button equal class="equal">=</button>
+
+    <button data-value="0" style="grid-column: span 2;">0</button>
+    <button data-value=".">.</button>
+  </div>
+</div>
+
+<script>
+  const body = document.body;
+  const modeToggle = document.querySelector('.mode-toggle');
+  const display = document.getElementById('display');
+  const buttons = document.querySelectorAll('.buttons button');
+
+  // Load dark mode preference
+  if (localStorage.getItem('darkMode') === 'true') {
+    body.classList.add('dark');
+    modeToggle.textContent = 'Light Mode';
+  }
+
+  modeToggle.addEventListener('click', () => {
+    body.classList.toggle('dark');
+    const isDark = body.classList.contains('dark');
+    modeToggle.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    localStorage.setItem('darkMode', isDark);
+  });
+
+  let currentInput = '';
+
+  function updateDisplay() {
+    display.value = currentInput;
+  }
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      const val = button.getAttribute('data-value');
+      if (button.id === 'clear') {
+        currentInput = '';
+        updateDisplay();
+        return;
+      }
+
+      if (button.classList.contains('equal')) {
+        try {
+          // Evaluate expression safely
+          // Disallow invalid characters by allowing only digits and operators
+          if (/^[0-9+\-*/.() ]+$/.test(currentInput)) {
+            let result = eval(currentInput);
+            if (result === Infinity || result === -Infinity) {
+              currentInput = 'Error';
+            } else {
+              currentInput = String(result);
+            }
+          } else {
+            currentInput = 'Error';
+          }
+        } catch {
+          currentInput = 'Error';
+        }
+        updateDisplay();
+        return;
+      }
+
+      // Prevent multiple operators in a row
+      const operators = ['+', '-', '*', '/'];
+      const lastChar = currentInput.slice(-1);
+
+      if (operators.includes(val)) {
+        if (currentInput === '' && val !== '-') {
+          // Don't allow operator except minus at start
+          return;
+        }
+        if (operators.includes(lastChar)) {
+          // Replace last operator
+          currentInput = currentInput.slice(0, -1) + val;
+          updateDisplay();
+          return;
+        }
+      }
+
+      // Only allow one decimal per number chunk
+      if (val === '.') {
+        // Find last operator position to check decimals only for current number
+        let lastOpIndex = -1;
+        for (let i = currentInput.length - 1; i >= 0; i--) {
+          if (operators.includes(currentInput[i])) {
+            lastOpIndex = i;
+            break;
+          }
+        }
+        const lastNumber = currentInput.slice(lastOpIndex + 1);
+        if (lastNumber.includes('.')) {
+          return; // Already decimal in this number
+        }
+      }
+
+      currentInput += val;
+      updateDisplay();
+    });
+  });
+
+  updateDisplay();
+</script>
+
+</body>
+</html>
